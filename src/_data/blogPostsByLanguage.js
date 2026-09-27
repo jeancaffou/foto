@@ -15,7 +15,7 @@ function orderedPosts(lang) {
   return posts.map((post, index) => ({
     ...post,
     newerUrl: index > 0 ? posts[index - 1].permalink : null,
-    olderUrl: post.navigation?.hideOlder ? null : (posts[index + 1]?.permalink ?? null)
+    olderUrl: posts[index + 1]?.permalink ?? null
   }));
 }
 

@@ -45,8 +45,74 @@ test("integrates authored posts with migrated posts through one bilingual blog i
     assert.equal(planinska.newerUrl, postojna.permalink);
     assert.equal(planinska.olderUrl, eclipse.permalink);
     assert.equal(eclipse.newerUrl, planinska.permalink);
-    assert.equal(eclipse.olderUrl, null);
+    assert.equal(eclipse.olderUrl, blogPosts[lang][3].permalink);
     assert.ok(blogPosts[lang].some((post) => post.sourceType === "wordpress" && post.newerUrl === eclipse.permalink));
+  }
+});
+
+test("every story has reciprocal chronological neighbours with only two endpoints", () => {
+  for (const lang of ["en", "sl"]) {
+    const ordered = [...blogPosts[lang]].sort((left, right) => new Date(right.date) - new Date(left.date));
+    const byUrl = new Map(ordered.map((post) => [post.permalink, post]));
+    ordered.forEach((post, index) => {
+      assert.equal(post.newerUrl, ordered[index - 1]?.permalink ?? null, `Wrong newer story: ${post.permalink}`);
+      assert.equal(post.olderUrl, ordered[index + 1]?.permalink ?? null, `Wrong older story: ${post.permalink}`);
+      if (post.newerUrl) assert.equal(byUrl.get(post.newerUrl).olderUrl, post.permalink);
+      if (post.olderUrl) assert.equal(byUrl.get(post.olderUrl).newerUrl, post.permalink);
+      assert.equal(byUrl.get(post.permalink).lang, lang);
+    });
+  }
+});
+
+test("every listed category and tag has an archive with exactly its declared posts", () => {
+  for (const lang of ["en", "sl"]) {
+    const prefix = lang === "en" ? "/en" : "";
+    for (const [kind, property] of [["category", "categories"], ["tag", "tags"]]) {
+      const expected = new Map();
+      for (const post of blogPosts[lang]) {
+        assert.ok(post.categories.length, `No categories: ${post.permalink}`);
+        for (const term of post[property] ?? []) {
+          const root = `${prefix}/${kind}/${term.slug}/`;
+          if (!expected.has(root)) expected.set(root, []);
+          expected.get(root).push(post.permalink);
+        }
+      }
+      const actual = new Map();
+      for (const page of wordpressArchives.filter((page) => page.lang === lang && page.kind === kind)) {
+        const root = page.canonicalPath.replace(/page\/\d+\/$/, "");
+        if (!actual.has(root)) actual.set(root, []);
+        actual.get(root).push(...page.posts.map((post) => post.permalink));
+      }
+      for (const [root, urls] of expected) {
+        assert.ok(actual.has(root), `Missing archive: ${root}`);
+        assert.deepEqual([...actual.get(root)].sort(), [...urls].sort(), `Wrong membership: ${root}`);
+      }
+      for (const [root, urls] of actual) {
+        assert.deepEqual([...urls].sort(), [...(expected.get(root) ?? [])].sort(), `Unexpected membership: ${root}`);
+      }
+    }
+  }
+});
+
+test("date and author archives contain every applicable story exactly once", () => {
+  for (const lang of ["en", "sl"]) {
+    const groups = new Map();
+    for (const page of wordpressArchives.filter((page) => page.lang === lang && ["year", "month", "author"].includes(page.kind))) {
+      if (!groups.has(page.key)) groups.set(page.key, []);
+      groups.get(page.key).push(...page.posts);
+    }
+    for (const [key, actual] of groups) {
+      const [kind, date] = key.split(":");
+      const expected = kind === "author"
+        ? blogPosts[lang]
+        : blogPosts[lang].filter((post) => String(post.date).startsWith(date));
+      assert.deepEqual(actual.map((post) => post.permalink).sort(), expected.map((post) => post.permalink).sort(), `Wrong membership: ${lang} ${key}`);
+    }
+    for (const post of blogPosts[lang]) {
+      for (const key of [`year:${post.date.slice(0, 4)}`, `month:${post.date.slice(0, 7)}`, "author:zan"]) {
+        assert.ok(groups.get(key)?.some((member) => member.permalink === post.permalink), `Missing ${post.permalink} in ${key}`);
+      }
+    }
   }
 });
 

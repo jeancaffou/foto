@@ -12,6 +12,7 @@ const galleryPages = require("../src/_data/galleryPages");
 const pressPages = require("../src/_data/pressPages");
 const featuredPageVariants = require("../src/_data/featuredPageVariants");
 const wordpressArchives = require("../src/_data/wordpressArchives");
+const blogArchivePages = require("../src/_data/blogArchivePages");
 const site = require("../src/_data/site");
 
 const ROOT = path.resolve(__dirname, "..");
@@ -31,6 +32,99 @@ function collectHtml(directory) {
     return entry.name.endsWith(".html") ? [entryPath] : [];
   });
 }
+
+function anchorUrls(html) {
+  return [...html.matchAll(/<a\b[^>]*\bhref=(['"])(.*?)\1/gi)].map((match) => match[2]
+    .replace(/&#x([0-9a-f]+);/gi, (_, code) => String.fromCodePoint(parseInt(code, 16)))
+    .replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(Number(code)))
+    .replace(/&amp;/g, "&"));
+}
+
+test("renders the chronological neighbours and every category on all story pages", () => {
+  for (const lang of ["en", "sl"]) {
+    const ordered = [...blogPostsByLanguage[lang]].sort((left, right) => new Date(right.date) - new Date(left.date));
+    const blogRoot = lang === "en" ? "/en/blog/" : "/blog/";
+    ordered.forEach((post, index) => {
+      const html = fs.readFileSync(outputPath(post.permalink), "utf8");
+      const navigation = html.match(/<nav class="article-pagination shell"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
+      assert.ok(navigation, `Missing story navigation: ${post.permalink}`);
+      const expected = [ordered[index - 1]?.permalink, blogRoot, ordered[index + 1]?.permalink].filter(Boolean);
+      assert.deepEqual(anchorUrls(navigation), expected, `Wrong rendered neighbours: ${post.permalink}`);
+      const meta = html.match(/<div class="article-header__meta">([\s\S]*?)<\/div>/)?.[1];
+      assert.ok(meta, `Missing story metadata: ${post.permalink}`);
+      assert.deepEqual(anchorUrls(meta), post.categories.map((term) => `${lang === "en" ? "/en" : ""}/category/${term.slug}/`), `Wrong rendered categories: ${post.permalink}`);
+      assert.ok(anchorUrls(html).includes(post.alternateUrl), `Missing language switch: ${post.permalink}`);
+      assert.equal(blogPostsByLanguage.all.find((other) => other.permalink === post.alternateUrl)?.alternateUrl, post.permalink);
+    });
+  }
+});
+
+test("renders exact archive membership, pagination, and reciprocal language switches", () => {
+  const pages = [...blogArchivePages, ...wordpressArchives];
+  const byUrl = new Map(pages.map((page) => [page.canonicalPath, page]));
+  const groups = new Map();
+  for (const page of pages) {
+    const key = `${page.lang}:${page.key ?? "journal"}`;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(page);
+    const html = fs.readFileSync(outputPath(page.canonicalPath), "utf8");
+    const links = [...html.matchAll(/<article class="blog-card[^"]*">[\s\S]*?<a href="([^"]+)"/g)].map((match) => match[1]);
+    assert.deepEqual(links, page.posts.map((post) => post.permalink), `Wrong rendered archive: ${page.canonicalPath}`);
+    assert.equal(byUrl.get(page.alternateUrl)?.alternateUrl, page.canonicalPath, `Nonreciprocal language switch: ${page.canonicalPath}`);
+    assert.ok(anchorUrls(html).includes(page.alternateUrl));
+    const navigation = html.match(/<nav class="blog-pagination"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
+    if (page.totalPosts) {
+      assert.ok(navigation, `Missing pagination: ${page.canonicalPath}`);
+      assert.deepEqual(anchorUrls(navigation), [page.previousUrl, page.nextUrl].filter(Boolean), `Wrong rendered pagination: ${page.canonicalPath}`);
+    }
+  }
+  for (const group of groups.values()) {
+    group.sort((left, right) => left.pageNumber - right.pageNumber);
+    assert.equal(group.length, group[0].pageCount);
+    const posts = group.flatMap((page) => page.posts);
+    assert.equal(posts.length, group[0].totalPosts);
+    assert.equal(new Set(posts.map((post) => post.permalink)).size, posts.length);
+    group.forEach((page, index) => {
+      assert.equal(page.previousUrl, group[index - 1]?.canonicalPath ?? null);
+      assert.equal(page.nextUrl, group[index + 1]?.canonicalPath ?? null);
+    });
+    for (let index = 1; index < posts.length; index += 1) {
+      assert.ok(new Date(posts[index - 1].date) >= new Date(posts[index].date), `Unordered archive: ${group[0].canonicalPath}`);
+    }
+  }
+});
+
+test("all internal anchor destinations and fragments resolve throughout the generated site", () => {
+  const cache = new Map();
+  const targets = new Map();
+  const fragmentIds = new Map();
+  function htmlAt(file) {
+    if (!cache.has(file)) cache.set(file, fs.readFileSync(file, "utf8"));
+    return cache.get(file);
+  }
+  for (const file of collectHtml(OUTPUT)) {
+    if (file.endsWith(`${path.sep}feed${path.sep}index.html`)) continue;
+    const route = `/${path.relative(OUTPUT, file).split(path.sep).join("/")}`.replace(/index\.html$/, "");
+    for (const href of anchorUrls(htmlAt(file))) {
+      const url = new URL(href, `https://foto.kafol.net${route}`);
+      if (!["http:", "https:"].includes(url.protocol) || url.hostname !== "foto.kafol.net") continue;
+      if (!targets.has(url.pathname)) {
+        let target = path.join(OUTPUT, decodeURIComponent(url.pathname));
+        assert.ok(fs.existsSync(target), `Broken link ${href} in ${route}`);
+        if (fs.statSync(target).isDirectory()) target = path.join(target, "index.html");
+        assert.ok(fs.existsSync(target), `Missing index for ${href} in ${route}`);
+        targets.set(url.pathname, target);
+      }
+      const target = targets.get(url.pathname);
+      if (url.hash && target.endsWith(".html")) {
+        if (!fragmentIds.has(target)) {
+          fragmentIds.set(target, new Set([...htmlAt(target).matchAll(/\b(?:id|name)=(['"])(.*?)\1/g)].map((match) => match[2])));
+        }
+        assert.ok(fragmentIds.get(target).has(decodeURIComponent(url.hash.slice(1))), `Broken fragment ${href} in ${route}`);
+      }
+    }
+  }
+});
 
 test("builds every legacy WordPress permalink, English counterpart, and bilingual archive page", () => {
   assert.ok(fs.existsSync(OUTPUT), `Missing site output: ${OUTPUT}`);

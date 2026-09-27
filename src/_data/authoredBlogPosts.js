@@ -45,7 +45,6 @@ function variant(source, lang) {
     tags: version.tags ?? [],
     metaItems: version.metaItems,
     backLabel: version.backLabel,
-    navigation: source.navigation || {},
     content: source.content(lang, images),
     site: lang === "sl" ? siteSl : site,
     copy: ui[lang]

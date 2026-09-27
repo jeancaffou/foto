@@ -70,7 +70,6 @@ module.exports = {
     { src: "/assets/blog/2026/08/20260812-IMG_1076.jpg" },
     { src: "/assets/blog/2026/08/20260812-IMG_1078.jpg" }
   ],
-  navigation: { hideOlder: true },
   versions: {
     en: {
       title: "Crescent Sun 🌒",
