@@ -7,7 +7,8 @@ const descriptions = Object.assign(
   require("./image-descriptions/site.json"),
   require("./image-descriptions/authored-crescent-sun.json"),
   require("./image-descriptions/authored-planinska-jama.json"),
-  require("./image-descriptions/authored-postojna-microplastics.json")
+  require("./image-descriptions/authored-postojna-microplastics.json"),
+  require("./image-descriptions/authored-martin-strel.json")
 );
 
 for (const [src, description] of Object.entries(descriptions)) {

@@ -7,12 +7,14 @@ const descriptions = Object.assign(
   {},
   require("./image-descriptions/authored-crescent-sun.json"),
   require("./image-descriptions/authored-planinska-jama.json"),
-  require("./image-descriptions/authored-postojna-microplastics.json")
+  require("./image-descriptions/authored-postojna-microplastics.json"),
+  require("./image-descriptions/authored-martin-strel.json")
 );
 const sources = [
   require("./authored-posts/crescent-sun-vremscica"),
   require("./authored-posts/no-time-to-pose-planinska-jama"),
-  require("./authored-posts/microplastics-postojna-cave")
+  require("./authored-posts/microplastics-postojna-cave"),
+  require("./authored-posts/martin-strel-planinsko-polje")
 ];
 
 function variant(source, lang) {

@@ -139,7 +139,7 @@ test("builds every legacy WordPress permalink, English counterpart, and bilingua
     const languagePosts = blogPostsByLanguage[lang];
     const archivePages = Math.ceil(languagePosts.length / 11);
     const archiveDirectory = path.join(OUTPUT, ...root.split("/"));
-    assert.equal(languagePosts.length, 197);
+    assert.equal(languagePosts.length, 198);
     assert.equal(archivePages, 18);
     assert.ok(fs.existsSync(path.join(archiveDirectory, "index.html")));
     for (let page = 2; page <= archivePages; page += 1) {
@@ -162,7 +162,7 @@ test("builds every legacy WordPress permalink, English counterpart, and bilingua
     assert.match(firstArchiveHtml, /src="\/assets\/blog\/2026\/08\/planinska-jama\/20260813-IMG_1131\.jpg"/);
 
     const lastArchiveHtml = fs.readFileSync(path.join(archiveDirectory, "page", String(archivePages), "index.html"), "utf8");
-    assert.equal((lastArchiveHtml.match(/<article class="blog-card/g) || []).length, 10);
+    assert.equal((lastArchiveHtml.match(/<article class="blog-card/g) || []).length, 11);
   }
 });
 
@@ -171,7 +171,6 @@ test("publishes the Postojna microplastics story throughout both language editio
   for (const lang of ["sl", "en"]) {
     const prefix = lang === "en" ? "/en" : "";
     const post = blogPostsByLanguage[lang].find((entry) => entry.id === "microplastics-postojna-cave");
-    assert.equal(blogPostsByLanguage[lang][0].id, post.id);
     const html = fs.readFileSync(outputPath(post.permalink), "utf8");
     const article = html.match(/<div class="post-copy shell">([\s\S]*?)<\/main>/)[1];
     assert.equal((article.match(/<img\b/g) || []).length, 22);
@@ -202,14 +201,14 @@ test("publishes the Postojna microplastics story throughout both language editio
       assert.ok(fs.readFileSync(outputPath(archive), "utf8").includes(`href="${post.permalink}"`), `Missing story in ${archive}`);
       const mainFeed = archive.endsWith("/blog/");
       const feed = mainFeed ? `${archive}feed.xml` : wordpressArchives.find((page) => page.canonicalPath === archive).feedUrl;
-      const feedPost = mainFeed ? post : blogPostsByLanguage.sl[0];
       const xml = fs.readFileSync(outputPath(feed), "utf8");
-      assert.equal(xml.match(/<entry>[\s\S]*?<id>([^<]+)<\/id>/)[1], `https://foto.kafol.net${feedPost.permalink}`, `Wrong first feed entry in ${feed}`);
+      const feedPost = mainFeed ? post : blogPostsByLanguage.sl.find((entry) => entry.id === post.id);
+      assert.ok(xml.includes(`<id>https://foto.kafol.net${feedPost.permalink}</id>`), `Missing story in ${feed}`);
     }
     assert.ok(sitemap.includes(`<loc>https://foto.kafol.net${post.permalink}</loc>`));
   }
   const rss = fs.readFileSync(outputPath("/feed/"), "utf8");
-  assert.equal(rss.match(/<item>[\s\S]*?<link>([^<]+)<\/link>/)[1], "https://foto.kafol.net/2026/09/microplastics-postojna-cave.html");
+  assert.equal(rss.match(/<item>[\s\S]*?<link>([^<]+)<\/link>/)[1], "https://foto.kafol.net/2026/11/martin-strel-planinsko-polje.html");
 });
 
 test("builds WordPress taxonomy, author, date, pagination, and feed archives", () => {
@@ -273,9 +272,9 @@ test("builds WordPress taxonomy, author, date, pagination, and feed archives", (
 test("keeps homepage journal links and the National Geographic route canonical", () => {
   const homepage = fs.readFileSync(path.join(OUTPUT, "index.html"), "utf8");
   const expectedHomepagePosts = [
+    "/en/2026/11/martin-strel-planinsko-polje.html",
     "/en/2026/09/microplastics-postojna-cave.html",
-    "/en/2026/08/no-time-to-pose-planinska-jama.html",
-    "/en/2026/08/crescent-sun-vremscica.html"
+    "/en/2026/08/no-time-to-pose-planinska-jama.html"
   ];
 
   expectedHomepagePosts.forEach((permalink) => assert.match(homepage, new RegExp(`href="${permalink.replaceAll("/", "\\/")}"`)));
@@ -337,6 +336,7 @@ test("builds the complete Slovenian non-blog route tree with reciprocal language
   assert.match(homepage, /href="\/" hreflang="en"/);
   assert.match(homepage, /href="\/sl\/work\/award-winning\/"/);
   assert.match(homepage, /href="\/2026\/09\/microplastics-postojna-cave\.html"/);
+  assert.match(homepage, /href="\/2026\/11\/martin-strel-planinsko-polje\.html"/);
 
   const awardPage = fs.readFileSync(outputPath("/sl/work/award-winning/"), "utf8");
   assert.match(awardPage, /Razsvetljenje \(Vse Mlečne ceste vodijo v Rakov Škocjan\)/);

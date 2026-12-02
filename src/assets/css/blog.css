@@ -515,7 +515,8 @@
 }
 
 .post-copy .eclipse-gallery,
-.post-copy .photo-story-gallery {
+.post-copy .photo-story-gallery,
+.post-copy .photo-story-videos {
   display: grid;
   width: 100%;
   max-width: 1160px;
@@ -525,10 +526,19 @@
 }
 
 .post-copy .eclipse-gallery figure,
-.post-copy .photo-story-gallery figure {
+.post-copy .photo-story-gallery figure,
+.post-copy .photo-story-videos figure {
   min-width: 0;
   margin: 0;
   background: #101313;
+}
+
+.post-copy .photo-story-videos {
+  max-width: 720px;
+}
+
+.post-copy .photo-story-videos video {
+  display: block;
 }
 
 .post-copy .eclipse-gallery__wide,
@@ -999,8 +1009,13 @@
   }
 
   .post-copy .eclipse-gallery,
-  .post-copy .photo-story-gallery {
+  .post-copy .photo-story-gallery,
+  .post-copy .photo-story-videos {
     grid-template-columns: 1fr;
+  }
+
+  .post-copy .photo-story-videos {
+    max-width: 360px;
   }
 
   .post-copy .eclipse-gallery__wide,

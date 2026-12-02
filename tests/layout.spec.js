@@ -321,8 +321,8 @@ test("renders the migrated journal archive and canonical post pages", async ({ p
   await expect(page.locator("html")).toHaveAttribute("lang", "sl");
   await expect(page.locator("h1")).toContainText("Fotografske zgodbe");
   await expect(page.locator(".blog-card")).toHaveCount(11);
-  await expect(page.locator(".blog-card").first()).toContainText("Planinska jama: tehnično delo brez časa za poziranje");
-  await expect(page.locator(".blog-card").first().locator("img")).toHaveAttribute("src", /planinska-jama\/20260813-IMG_1131\.jpg/);
+  await expect(page.locator(".blog-card").first()).toContainText("Martin Strel preplava Planinsko polje");
+  await expect(page.locator(".blog-card").first().locator("img")).toHaveAttribute("src", /martin-strel\/20261128-_MG_2028\.jpg/);
   await expect(page.locator('.blog-pagination a[href="/blog/page/2/"]')).toBeVisible();
   await expect(page.locator(".language-switch")).toHaveAttribute("href", "/en/blog/");
   if (testInfo.project.name === "mobile") {
@@ -335,13 +335,13 @@ test("renders the migrated journal archive and canonical post pages", async ({ p
   await page.screenshot({ path: testInfo.outputPath("journal-archive.png"), fullPage: true });
 
   await page.goto("/blog/page/18/");
-  await expect(page.locator(".blog-card")).toHaveCount(9);
+  await expect(page.locator(".blog-card")).toHaveCount(11);
   await expect(page.locator(".blog-pagination")).toContainText("Stran 18 / 18");
 
   await page.goto("/en/blog/");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(page.locator("h1")).toContainText("Photo stories from");
-  await expect(page.locator(".blog-card").first()).toContainText("Planina Cave: Technical Work, No Time to Pose");
+  await expect(page.locator(".blog-card").first()).toContainText("Martin Strel Swims Across Planinsko Polje");
   await expect(page.locator('.blog-card a[href^="/en/"]')).toHaveCount(11);
   await expect(page.locator(".language-switch")).toHaveAttribute("href", "/blog/");
 
