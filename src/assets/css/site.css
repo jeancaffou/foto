@@ -807,15 +807,19 @@ a:focus-visible {
 }
 
 .publication-list {
+  --publication-row-height: 24px;
   display: grid;
   margin-top: 0.4rem;
   padding-block: 0.2rem;
-  align-items: center;
+  align-items: start;
   grid-template-columns: auto 1fr;
   gap: 0.35rem 0.9rem;
 }
 
 .publication-list__label {
+  display: flex;
+  min-height: var(--publication-row-height);
+  align-items: center;
   color: var(--gold-light);
   font-size: var(--type-meta);
   letter-spacing: 0.16em;
@@ -824,7 +828,7 @@ a:focus-visible {
 
 .publication-mark {
   display: flex;
-  height: 24px;
+  height: var(--publication-row-height);
   align-items: center;
   justify-content: center;
 }
@@ -839,7 +843,6 @@ a:focus-visible {
 
 .publication-mark img {
   width: auto;
-  max-width: 96px;
   height: 21px;
   object-fit: contain;
   filter: grayscale(1) brightness(0) invert(1);
@@ -1287,7 +1290,6 @@ blockquote cite {
   .feature-card strong { font-size: var(--type-meta); }
   .feature-card > span:last-child { font-size: var(--type-meta); }
   .publication-list { grid-template-columns: 1fr; }
-  .publication-mark { height: 22px; }
   blockquote { margin-top: 1.8rem; }
   .journal__heading { display: flex; }
   .post-grid { grid-template-columns: 1fr; }

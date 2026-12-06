@@ -38,7 +38,8 @@ test("renders the complete portfolio structure without horizontal overflow", asy
   await expect(page.locator('.feature-card[href^="/"]')).toHaveCount(3);
   await expect(page.locator(".feature-card")).toHaveCount(3);
   await expect(page.locator(".feature-card--natgeo")).toHaveAttribute("href", "/work/award-winning/");
-  await expect(page.locator(".publication-mark img")).toHaveCount(8);
+  await expect(page.locator(".publication-mark img")).toHaveCount(10);
+  await expect(page.locator(".publication-list a")).toHaveCount(0);
   await expect(page.locator('.publication-mark img[alt="24ur"]')).toHaveAttribute("src", "/assets/images/publication-24ur.svg");
   await expect(page.locator('.publication-mark img[alt="National Geographic"]')).toHaveAttribute("src", "/assets/images/logo-national-geographic.svg");
   await expect(page.locator(".ambassador-mark img")).toHaveAttribute("alt", "Visit Postojnsko");

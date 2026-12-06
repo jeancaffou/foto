@@ -170,10 +170,12 @@ module.exports = {
   publications: [
     { name: "National Geographic", logo: "/assets/images/logo-national-geographic.svg" },
     { name: "24ur", logo: "/assets/images/publication-24ur.svg" },
+    { name: "Žurnal24", logo: "/assets/images/publication-zurnal24.svg" },
     { name: "RTV Slovenija", logo: "/assets/images/publication-rtv-slovenija.svg" },
     { name: "N1", logo: "/assets/images/publication-n1.svg" },
     { name: "STA", logo: "/assets/images/publication-sta.svg?v=20260719b" },
     { name: "Delo", logo: "/assets/images/publication-delo.svg" },
+    { name: "Nedeljski dnevnik", logo: "/assets/images/publication-nedeljski-dnevnik.svg" },
     { name: "Primorske novice", logo: "/assets/images/publication-primorske-novice.svg?v=20260719d", className: "primorske-novice" },
     { name: "Radio 94", logo: "/assets/images/publication-radio-94.svg?v=20260719d", className: "radio94" }
   ],
